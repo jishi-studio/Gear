@@ -1,0 +1,8 @@
+[package]
+name = "gear_parse"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+gear_basic = { path = "../basic" }
+gear_ast = { path = "../ast" }

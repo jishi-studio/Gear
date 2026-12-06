@@ -1,0 +1,53 @@
+// Test guard statement
+func checkPositive(n: Int) -> Int {
+    guard n > 0 else {
+        return 0
+    }
+    return n
+}
+
+print(checkPositive(5))
+print(checkPositive(-3))
+
+// Test while with break
+func findFirst(limit: Int) -> Int {
+    var i = 0
+    while i < limit {
+        if i * i > 20 {
+            break
+        }
+        i += 1
+    }
+    return i
+}
+
+print(findFirst(100))
+
+// Test for loop computing sum
+func sumRange(start: Int, end: Int) -> Int {
+    var total = 0
+    for x in start...end {
+        total += x
+    }
+    return total
+}
+
+print(sumRange(1, 10))
+
+// Test nested loops
+for i in 1...3 {
+    for j in 1...3 {
+        print(i * j)
+    }
+}
+
+// Test guard with complex condition
+func classify(n: Int) -> Int {
+    guard n >= 0 && n <= 100 else {
+        return -1
+    }
+    return n
+}
+
+print(classify(50))
+print(classify(200))

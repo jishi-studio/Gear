@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Luma build script
+# Usage: ./utils/build-script [--release]
+
+BUILD_TYPE="debug"
+if [[ "${1:-}" == "--release" ]]; then
+    BUILD_TYPE="release"
+fi
+
+echo "Building Luma ($BUILD_TYPE)..."
+
+if [[ "$BUILD_TYPE" == "release" ]]; then
+    cargo build --release
+else
+    cargo build
+fi
+
+echo "Build complete."

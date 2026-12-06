@@ -1,0 +1,9 @@
+[workspace]
+members = [
+    "lib/basic",
+    "lib/ast",
+    "lib/parse",
+    "lib/codegen",
+    "tools/luma",
+]
+resolver = "2"

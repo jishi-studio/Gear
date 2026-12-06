@@ -1,0 +1,141 @@
+# Gear Programming Language
+
+## Welcome to Gear
+
+Gear is an experimental programming language implemented in Rust. Its surface syntax is inspired by Swift, but Gear is an independent language — it does not implement the Swift runtime, Swift ABI, or any Apple frameworks.
+
+Gear explores the problem of native desktop development — building a language that is approachable, memory-safe, and capable of producing standalone native binaries without relying on heavy runtimes or platform-specific frameworks.
+
+The project is currently in the **bootstrap phase**: the compiler can parse a subset of Gear programs and execute them via a C backend.
+
+- [Contributing](#contributing)
+- [Getting Started](#getting-started)
+- [Language Status](#language-status)
+- [Project Structure](#project-structure)
+- [Relationship to Swift](#relationship-to-swift)
+- [License](#license)
+
+## Contributing
+
+Contributions to Gear are welcomed and encouraged! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+
+Before submitting a pull request, please make sure your changes build and pass tests:
+
+```bash
+cargo build && cargo test
+```
+
+## Getting Started
+
+### Prerequisites
+
+- **Rust** (stable toolchain)
+- **C compiler** — any one of `clang`, `gcc`, `cc`, or `cl.exe` (MSVC)
+
+### Build
+
+```bash
+cargo build
+```
+
+### Run
+
+```bash
+cargo run -- run examples/hello.ge
+```
+
+Output:
+
+```
+Hello, Gear!
+```
+
+### Inspect
+
+```bash
+# View lexer output
+cargo run -- lex examples/hello.ge
+
+# View parsed AST
+cargo run -- parse examples/hello.ge
+```
+
+## Language Status
+
+> **Note:** Gear is in an early experimental stage. The language and its toolchain are not production-ready. APIs, syntax, and behavior may change without notice.
+
+### Currently Supported
+
+```gear
+func greet(_ name: String) -> String {
+    return "Hello, " + name
+}
+
+print(greet("Gear"))
+```
+
+| Feature | Status |
+|---------|--------|
+| `func` declarations | ✅ |
+| `let` / `var` variable declarations | ✅ |
+| `if` / `else` / `else if` | ✅ |
+| `while` loops | ✅ |
+| `for x in 1...5` / `for x in 1..<5` | ✅ |
+| `break` / `continue` | ✅ |
+| `guard ... else` | ✅ |
+| Integer arithmetic (`+` `-` `*` `/`) | ✅ |
+| Comparison operators (`==` `!=` `<` `>` `<=` `>=`) | ✅ |
+| Logical operators (`&&` `||` `!`) | ✅ |
+| String literals & concatenation | ✅ |
+| Boolean literals (`true` / `false`) | ✅ |
+| Compound assignment (`+=` `-=` `*=` `/=`) | ✅ |
+| Line comments (`//`) | ✅ |
+| Automatic semicolon inference | ✅ |
+
+### Types
+
+| Gear Type | C Mapping |
+|-----------|-----------|
+| `Int` | `int` |
+| `Bool` | `int` (0/1) |
+| `String` | `char*` |
+| `Void` | `void` |
+
+### Not Yet Supported
+
+`class`, `struct`, `enum`, `protocol`, `extension`, `switch`, `import`, `optional`, `closure`, `generics`, `async`/`await`, `actor`.
+
+## Project Structure
+
+```
+gear/
+├── lib/
+│   ├── basic/      — source span & infrastructure
+│   ├── ast/        — AST definitions
+│   ├── parse/      — lexer + parser
+│   ├── codegen/    — C backend
+├── tools/
+│   └── luma/       — CLI entry point
+├── examples/       — example .ge programs
+├── test/           — test suite
+└── Cargo.toml      — workspace manifest
+```
+
+### Compilation Pipeline
+
+```
+.ge source → Lexer → Parser → AST → C Backend → C Compiler → Executable
+```
+
+## Relationship to Swift
+
+Gear's syntax is inspired by Swift, but Gear is a completely independent language:
+
+- **No Swift source code** is copied, ported, or depended upon
+- **No Swift ABI compatibility** — Gear has its own ABI
+- **No Apple runtime** — Gear does not depend on any Apple frameworks
+- **No iOS/macOS-specific features** — cross-platform support is a long-term goal
+
+## License
+
+Gear is licensed under the [Apache License 2.0](LICENSE.txt).

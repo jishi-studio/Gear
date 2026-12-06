@@ -1,0 +1,26 @@
+func add(a: Int, b: Int) -> Int {
+    return a + b
+}
+
+func isPositive(n: Int) -> Bool {
+    return n > 0
+}
+
+let result = add(15, 27)
+print(result)
+
+if isPositive(result) {
+    print(1)
+} else {
+    print(0)
+}
+
+let x = 10
+let y = 20
+if x < y {
+    print(x)
+} else {
+    print(y)
+}
+
+print(add(3, 4) * 2)
