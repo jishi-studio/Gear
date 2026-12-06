@@ -2,9 +2,11 @@
 
 ## Welcome to Gear
 
-Gear is an experimental programming language implemented in Rust. Its surface syntax is inspired by Swift, but Gear is an independent language — it does not implement the Swift runtime, Swift ABI, or any Apple frameworks.
+Gear is a programming language designed as the built-in language for a future native desktop application framework. The relationship is analogous to how Dart powers Flutter, or how Swift powers SwiftUI — the language and the framework are co-designed, but the language stands on its own.
 
-Gear explores the problem of native desktop development — building a language that is approachable and memory-safe, with a path toward producing native binaries. The current focus is on validating language semantics through an AST interpreter; native code generation is a future milestone.
+Gear's syntax and semantics are inspired by Swift, the language behind the world's most studied and emulated technology company. However, Gear is an independent language — it does not implement the Swift runtime, Swift ABI, or any Apple frameworks.
+
+This repository contains **the language** — its compiler, interpreter, and tooling. A separate UI framework (`Gear_ui`, analogous to SwiftUI) and application framework (name TBD, analogous to Flutter) will follow in dedicated repositories.
 
 The project is currently in the **bootstrap phase**: the compiler can parse a subset of Gear programs and execute them via a built-in AST interpreter — no external C compiler required.
 
@@ -127,7 +129,15 @@ The interpreter is a transitional form — it validates language semantics witho
 | **3 — FFI & Standard Library** | C FFI for system calls, Objective-C FFI for macOS frameworks, Python FFI for ecosystem access, file I/O | Planned |
 | **4 — Native Backend** | Cranelift or LLVM IR generation for standalone native binaries | Planned |
 | **5 — Self-hosting** | Rewrite Gear compiler frontend in Gear itself | Planned |
-| **6 — Tooling** | Package manager, LSP, debugger support | Planned |
+| **6 — Framework** | `Gear_ui` (declarative UI, like SwiftUI) and application framework (like Flutter) | Planned |
+
+### Ecosystem Vision
+
+| Layer | Analogy | Description |
+|-------|---------|-------------|
+| **Gear** (this repo) | Dart / Swift | The language |
+| **Gear_ui** (future) | SwiftUI | Declarative UI framework |
+| **Gear framework** (future) | Flutter | Full application framework |
 
 ### Why FFI?
 
