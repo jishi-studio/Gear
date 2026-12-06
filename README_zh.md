@@ -2,11 +2,7 @@
 
 ## 欢迎来到 Gear
 
-Gear 是一门为未来原生桌面应用框架而设计的内置语言。这一关系类似于 Dart 之于 Flutter，或 Swift 之于 SwiftUI——语言与框架协同设计，但语言本身独立存在。
-
-Gear 的语法和语义参考了 Swift——世界上最被学习和致敬的科技公司（Apple）的语言。但 Gear 是一门独立语言——它不实现 Swift 运行时、Swift ABI，也不依赖任何 Apple 框架。
-
-本仓库包含**语言本身**——编译器、解释器和工具链。独立的 UI 框架（`Gear_ui`，类比 SwiftUI）和应用框架（名称待定，类比 Flutter）将在各自的仓库中发布。
+Gear 是一门用 Rust 实现的独立编程语言。语法参考了 Swift，但 Gear 是自己的语言——它不实现 Swift 运行时、Swift ABI，也不依赖任何 Apple 框架。
 
 项目目前处于 **Bootstrap 阶段**：编译器可以解析 Gear 的一个语法子集，并通过内置 AST 解释器执行程序——无需外部 C 编译器。
 
@@ -126,18 +122,9 @@ print(greet("Gear"))
 |------|------|------|
 | **1 — Bootstrap** | Lexer、Parser、AST 解释器、Hello World | ✅ |
 | **2 — 核心语言** | `struct`、`Array`、`enum`、`switch`、字符串操作 | 下一步 |
-| **3 — FFI 与标准库** | C FFI 系统调用、Objective-C FFI macOS 框架、Python FFI 生态访问、文件 I/O | 规划中 |
-| **4 — 原生后端** | Cranelift 或 LLVM IR 生成，产出独立原生二进制 | 规划中 |
+| **3 — FFI 与标准库** | C FFI 系统调用、Objective-C FFI macOS、Python FFI 生态、文件 I/O | 规划中 |
+| **4 — 原生后端** | Cranelift 或 LLVM IR 生成 | 规划中 |
 | **5 — 自举** | 用 Gear 语言本身重写 Gear 编译器前端 | 规划中 |
-| **6 — 框架** | `Gear_ui`（声明式 UI，类比 SwiftUI）和应用框架（类比 Flutter） | 规划中 |
-
-### 生态愿景
-
-| 层级 | 类比 | 说明 |
-|------|------|------|
-| **Gear**（本仓库） | Dart / Swift | 语言 |
-| **Gear_ui**（未来） | SwiftUI | 声明式 UI 框架 |
-| **Gear 框架**（未来） | Flutter | 完整应用框架 |
 
 ### 为什么需要 FFI？
 
