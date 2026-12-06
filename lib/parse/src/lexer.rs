@@ -142,6 +142,10 @@ pub fn lex(src: &str) -> Result<Vec<Token>, LexError> {
                 tokens.push(Token { kind: TokenKind::RangeClosed, span: Span::new(start, start + 2) });
                 pos += 2;
             }
+            '.' => {
+                tokens.push(Token { kind: TokenKind::Dot, span: Span::new(start, start + 1) });
+                pos += 1;
+            }
             '"' => {
                 pos += 1;
                 let mut value = String::new();
@@ -205,6 +209,7 @@ pub fn lex(src: &str) -> Result<Vec<Token>, LexError> {
                     "guard" => TokenKind::Guard,
                     "true" => TokenKind::True,
                     "false" => TokenKind::False,
+                    "struct" => TokenKind::Struct,
                     _ => TokenKind::Ident(ident),
                 };
                 tokens.push(Token { kind, span: Span::new(start, pos) });

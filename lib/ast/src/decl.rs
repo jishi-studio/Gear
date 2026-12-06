@@ -10,6 +10,7 @@ pub struct Program {
 #[derive(Debug, Clone)]
 pub enum Item {
     Func(FuncDecl),
+    Struct(StructDecl),
     Stmt(Stmt),
 }
 
@@ -25,6 +26,20 @@ pub struct FuncDecl {
 #[derive(Debug, Clone)]
 pub struct Param {
     pub label: Option<String>,
+    pub name: String,
+    pub ty: Type,
+    pub span: Span,
+}
+
+#[derive(Debug, Clone)]
+pub struct StructDecl {
+    pub name: String,
+    pub fields: Vec<StructField>,
+    pub span: Span,
+}
+
+#[derive(Debug, Clone)]
+pub struct StructField {
     pub name: String,
     pub ty: Type,
     pub span: Span,

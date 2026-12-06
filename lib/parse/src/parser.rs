@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use crate::token::{Token, TokenKind};
 use gear_ast::*;
 use gear_basic::Span;
@@ -8,14 +9,19 @@ pub struct ParseError {
     pub span: Span,
 }
 
-struct Parser<'a> {
-    tokens: &'a [Token],
+struct Parser {
+    tokens: Vec<Token>,
     pos: usize,
+    struct_names: HashSet<String>,
 }
 
-impl<'a> Parser<'a> {
-    fn new(tokens: &'a [Token]) -> Self {
-        Self { tokens, pos: 0 }
+impl Parser {
+    fn new(tokens: Vec<Token>) -> Self {
+        Parser {
+            tokens,
+            pos: 0,
+            struct_names: HashSet::new(),
+        }
     }
 
     fn peek(&self) -> &TokenKind {
@@ -48,7 +54,20 @@ impl<'a> Parser<'a> {
         }
     }
 
+    fn collect_struct_names(&mut self) {
+        for i in 0..self.tokens.len() {
+            if self.tokens[i].kind == TokenKind::Struct {
+                if i + 1 < self.tokens.len() {
+                    if let TokenKind::Ident(ref name) = self.tokens[i + 1].kind {
+                        self.struct_names.insert(name.clone());
+                    }
+                }
+            }
+        }
+    }
+
     fn parse_program(&mut self) -> Result<Program, ParseError> {
+        self.collect_struct_names();
         let mut items = Vec::new();
         while !self.check(&TokenKind::Eof) {
             items.push(self.parse_item()?);
@@ -59,11 +78,67 @@ impl<'a> Parser<'a> {
     fn parse_item(&mut self) -> Result<Item, ParseError> {
         match self.peek() {
             TokenKind::Func => Ok(Item::Func(self.parse_func()?)),
+            TokenKind::Struct => Ok(Item::Struct(self.parse_struct()?)),
             _ => {
                 let stmt = self.parse_stmt()?;
                 Ok(Item::Stmt(stmt))
             }
         }
+    }
+
+    fn parse_struct(&mut self) -> Result<StructDecl, ParseError> {
+        let start_span = self.peek_span();
+        self.advance(); // struct
+
+        let name = match self.peek().clone() {
+            TokenKind::Ident(n) => {
+                self.advance();
+                n
+            }
+            _ => {
+                return Err(ParseError {
+                    message: "expected struct name".to_string(),
+                    span: self.peek_span(),
+                });
+            }
+        };
+
+        self.expect(&TokenKind::LBrace, "expected '{'")?;
+
+        let mut fields = Vec::new();
+        while !self.check(&TokenKind::RBrace) && !self.check(&TokenKind::Eof) {
+            let field_start = self.peek_span();
+            let field_name = match self.peek().clone() {
+                TokenKind::Ident(n) => {
+                    self.advance();
+                    n
+                }
+                _ => {
+                    return Err(ParseError {
+                        message: "expected field name".to_string(),
+                        span: self.peek_span(),
+                    });
+                }
+            };
+            self.expect(&TokenKind::Colon, "expected ':' after field name")?;
+            let ty = self.parse_type()?;
+            fields.push(StructField {
+                name: field_name,
+                ty,
+                span: Span::new(field_start.start.offset, self.peek_span().end.offset),
+            });
+            if self.check(&TokenKind::Comma) {
+                self.advance();
+            }
+        }
+
+        self.expect(&TokenKind::RBrace, "expected '}'")?;
+
+        Ok(StructDecl {
+            name,
+            fields,
+            span: Span::new(start_span.start.offset, self.peek_span().end.offset),
+        })
     }
 
     fn parse_func(&mut self) -> Result<FuncDecl, ParseError> {
@@ -166,6 +241,10 @@ impl<'a> Parser<'a> {
                 self.advance();
                 Ok(Type::Void)
             }
+            TokenKind::Ident(n) => {
+                self.advance();
+                Ok(Type::Custom(n))
+            }
             _ => Err(ParseError {
                 message: "expected type name".to_string(),
                 span: self.peek_span(),
@@ -210,7 +289,6 @@ impl<'a> Parser<'a> {
             }
             TokenKind::Guard => self.parse_guard(),
             _ => {
-                // Could be an assignment or expression statement
                 let expr = self.parse_expr()?;
                 let (op, has_assign) = match self.peek() {
                     TokenKind::Equals => (AssignOp::Assign, true),
@@ -395,7 +473,7 @@ impl<'a> Parser<'a> {
     }
 
     // Expression precedence (low → high):
-    // logical_or → logical_and → comparison → range → additive → multiplicative → unary → primary
+    // logical_or → logical_and → comparison → range → additive → multiplicative → unary → postfix → primary
 
     fn parse_expr(&mut self) -> Result<Expr, ParseError> {
         self.parse_logical_or()
@@ -539,8 +617,34 @@ impl<'a> Parser<'a> {
                     span: start_span,
                 })
             }
-            _ => self.parse_primary(),
+            _ => self.parse_postfix(),
         }
+    }
+
+    fn parse_postfix(&mut self) -> Result<Expr, ParseError> {
+        let mut expr = self.parse_primary()?;
+        while self.check(&TokenKind::Dot) {
+            let dot_span = self.peek_span();
+            self.advance();
+            let field = match self.peek().clone() {
+                TokenKind::Ident(n) => {
+                    self.advance();
+                    n
+                }
+                _ => {
+                    return Err(ParseError {
+                        message: "expected field name after '.'".to_string(),
+                        span: self.peek_span(),
+                    });
+                }
+            };
+            expr = Expr::MemberAccess {
+                object: Box::new(expr),
+                field,
+                span: dot_span,
+            };
+        }
+        Ok(expr)
     }
 
     fn parse_primary(&mut self) -> Result<Expr, ParseError> {
@@ -571,21 +675,39 @@ impl<'a> Parser<'a> {
             TokenKind::Ident(name) => {
                 self.advance();
                 if self.check(&TokenKind::LParen) {
-                    self.advance();
-                    let mut args = Vec::new();
-                    if !self.check(&TokenKind::RParen) {
-                        args.push(self.parse_expr()?);
-                        while self.check(&TokenKind::Comma) {
-                            self.advance();
-                            args.push(self.parse_expr()?);
+                    if self.struct_names.contains(&name) {
+                        self.advance();
+                        let mut fields = Vec::new();
+                        if !self.check(&TokenKind::RParen) {
+                            fields.push(self.parse_struct_init_field()?);
+                            while self.check(&TokenKind::Comma) {
+                                self.advance();
+                                fields.push(self.parse_struct_init_field()?);
+                            }
                         }
+                        self.expect(&TokenKind::RParen, "expected ')'")?;
+                        Ok(Expr::StructInit {
+                            name,
+                            fields,
+                            span: Span::new(start_span.start.offset, self.peek_span().end.offset),
+                        })
+                    } else {
+                        self.advance();
+                        let mut args = Vec::new();
+                        if !self.check(&TokenKind::RParen) {
+                            args.push(self.parse_expr()?);
+                            while self.check(&TokenKind::Comma) {
+                                self.advance();
+                                args.push(self.parse_expr()?);
+                            }
+                        }
+                        self.expect(&TokenKind::RParen, "expected ')'")?;
+                        Ok(Expr::Call {
+                            callee: Box::new(Expr::Ident { name, span: start_span }),
+                            args,
+                            span: Span::new(start_span.start.offset, self.peek_span().end.offset),
+                        })
                     }
-                    self.expect(&TokenKind::RParen, "expected ')'")?;
-                    Ok(Expr::Call {
-                        callee: Box::new(Expr::Ident { name, span: start_span }),
-                        args,
-                        span: Span::new(start_span.start.offset, self.peek_span().end.offset),
-                    })
                 } else {
                     Ok(Expr::Ident { name, span: start_span })
                 }
@@ -596,9 +718,27 @@ impl<'a> Parser<'a> {
             }),
         }
     }
+
+    fn parse_struct_init_field(&mut self) -> Result<(String, Expr), ParseError> {
+        let field_name = match self.peek().clone() {
+            TokenKind::Ident(n) => {
+                self.advance();
+                n
+            }
+            _ => {
+                return Err(ParseError {
+                    message: "expected field name in struct initializer".to_string(),
+                    span: self.peek_span(),
+                });
+            }
+        };
+        self.expect(&TokenKind::Colon, "expected ':' after field name")?;
+        let value = self.parse_expr()?;
+        Ok((field_name, value))
+    }
 }
 
 pub fn parse(tokens: &[Token]) -> Result<Program, ParseError> {
-    let mut parser = Parser::new(tokens);
+    let mut parser = Parser::new(tokens.to_vec());
     parser.parse_program()
 }

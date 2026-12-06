@@ -40,6 +40,16 @@ pub enum Expr {
         inclusive: bool,
         span: Span,
     },
+    MemberAccess {
+        object: Box<Expr>,
+        field: String,
+        span: Span,
+    },
+    StructInit {
+        name: String,
+        fields: Vec<(String, Expr)>,
+        span: Span,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]

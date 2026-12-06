@@ -7,6 +7,7 @@ pub enum Value {
     Bool(bool),
     Str(String),
     Void,
+    Struct(HashMap<String, Value>),
 }
 
 pub struct InterpError {
@@ -28,6 +29,7 @@ enum Flow {
 
 pub struct Interpreter {
     functions: HashMap<String, FuncDecl>,
+    structs: HashMap<String, StructDecl>,
     scopes: Vec<HashMap<String, Value>>,
 }
 
@@ -35,8 +37,14 @@ pub fn interpret(program: &Program) -> Result<(), InterpError> {
     let mut interp = Interpreter::new();
 
     for item in &program.items {
-        if let Item::Func(f) = item {
-            interp.functions.insert(f.name.clone(), f.clone());
+        match item {
+            Item::Func(f) => {
+                interp.functions.insert(f.name.clone(), f.clone());
+            }
+            Item::Struct(s) => {
+                interp.structs.insert(s.name.clone(), s.clone());
+            }
+            Item::Stmt(_) => {}
         }
     }
 
@@ -65,6 +73,7 @@ impl Interpreter {
     fn new() -> Self {
         Interpreter {
             functions: HashMap::new(),
+            structs: HashMap::new(),
             scopes: Vec::new(),
         }
     }
@@ -361,6 +370,53 @@ impl Interpreter {
             Expr::Range { .. } => Err(InterpError {
                 message: "range expression cannot be evaluated as a value".to_string(),
             }),
+
+            Expr::MemberAccess { object, field, .. } => {
+                let obj = self.eval_expr(object)?;
+                match obj {
+                    Value::Struct(fields) => {
+                        fields.get(field).cloned().ok_or_else(|| InterpError {
+                            message: format!("no field '{}' on struct", field),
+                        })
+                    }
+                    _ => Err(InterpError {
+                        message: "member access requires a struct value".to_string(),
+                    }),
+                }
+            }
+
+            Expr::StructInit { name, fields, .. } => {
+                let struct_decl = self.structs.get(name).cloned().ok_or_else(|| {
+                    InterpError {
+                        message: format!("undefined struct '{}'", name),
+                    }
+                })?;
+
+                let mut init_fields = HashMap::new();
+                for (field_name, field_expr) in fields {
+                    let value = self.eval_expr(field_expr)?;
+                    let decl_field = struct_decl.fields.iter().find(|f| &f.name == field_name);
+                    if decl_field.is_none() {
+                        return Err(InterpError {
+                            message: format!("struct '{}' has no field '{}'", name, field_name),
+                        });
+                    }
+                    init_fields.insert(field_name.clone(), value);
+                }
+
+                for decl_field in &struct_decl.fields {
+                    if !init_fields.contains_key(&decl_field.name) {
+                        return Err(InterpError {
+                            message: format!(
+                                "missing field '{}' in struct '{}' initializer",
+                                decl_field.name, name
+                            ),
+                        });
+                    }
+                }
+
+                Ok(Value::Struct(init_fields))
+            }
         }
     }
 
@@ -447,6 +503,12 @@ impl Interpreter {
             (Value::Bool(x), Value::Bool(y)) => x == y,
             (Value::Str(x), Value::Str(y)) => x == y,
             (Value::Void, Value::Void) => true,
+            (Value::Struct(a), Value::Struct(b)) => {
+                if a.len() != b.len() {
+                    return false;
+                }
+                a.iter().all(|(k, v)| b.get(k).map_or(false, |bv| self.values_equal(v, bv)))
+            }
             _ => false,
         }
     }
@@ -462,6 +524,20 @@ impl Interpreter {
             Value::Bool(b) => println!("{}", b),
             Value::Str(s) => println!("{}", s),
             Value::Void => println!("void"),
+            Value::Struct(fields) => {
+                let mut parts = Vec::new();
+                for (k, v) in fields {
+                    let val_str = match v {
+                        Value::Int(n) => n.to_string(),
+                        Value::Bool(b) => b.to_string(),
+                        Value::Str(s) => format!("\"{}\"", s),
+                        Value::Void => "void".to_string(),
+                        Value::Struct(_) => format!("<struct>"),
+                    };
+                    parts.push(format!("{}: {}", k, val_str));
+                }
+                println!("{{{}}}", parts.join(", "));
+            }
         }
         Ok(Value::Void)
     }

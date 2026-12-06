@@ -4,4 +4,5 @@ pub enum Type {
     Int,
     Bool,
     Void,
+    Custom(String),
 }

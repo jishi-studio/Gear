@@ -17,6 +17,7 @@ pub enum TokenKind {
     Guard,
     True,
     False,
+    Struct,
 
     // Literals
     Ident(String),
@@ -32,6 +33,7 @@ pub enum TokenKind {
     Colon,
     Arrow,
     Equals,
+    Dot,
 
     // Arithmetic operators
     Plus,
