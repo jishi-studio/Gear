@@ -152,43 +152,10 @@ fn run_program(file_path: &str) {
             std::process::exit(1);
         }
     };
-    let c_code = gear_codegen::generate(&program);
-
-    let out_dir = std::env::temp_dir();
-    let c_file = out_dir.join("gear_out.c");
-    let exe_file = out_dir.join("gear_out.exe");
-
-    if let Err(e) = fs::write(&c_file, &c_code) {
-        eprintln!("Error writing C file: {}", e);
-        std::process::exit(1);
-    }
-
-    let cc = find_compiler();
-    let status = Command::new(&cc)
-        .args([&c_file.to_string_lossy(), "-o", &exe_file.to_string_lossy()])
-        .status();
-
-    match status {
-        Ok(s) if s.success() => {}
-        Ok(s) => {
-            eprintln!("Compilation failed with status: {}", s);
-            std::process::exit(1);
-        }
+    match gear_interp::interpret(&program) {
+        Ok(()) => {}
         Err(e) => {
-            eprintln!("Failed to invoke compiler '{}': {}", cc, e);
-            std::process::exit(1);
-        }
-    }
-
-    let status = Command::new(&exe_file).status();
-    match status {
-        Ok(s) => {
-            if !s.success() {
-                std::process::exit(s.code().unwrap_or(1));
-            }
-        }
-        Err(e) => {
-            eprintln!("Failed to run executable: {}", e);
+            eprintln!("{}", e);
             std::process::exit(1);
         }
     }
@@ -276,14 +243,3 @@ fn find_windows_uninstaller() -> Option<String> {
     None
 }
 
-fn find_compiler() -> String {
-    for cc in &["clang", "gcc", "cc"] {
-        if Command::new(cc).arg("--version").output().is_ok() {
-            return cc.to_string();
-        }
-    }
-    if Path::new("cl.exe").exists() {
-        return "cl.exe".to_string();
-    }
-    "cc".to_string()
-}

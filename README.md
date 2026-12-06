@@ -6,7 +6,7 @@ Gear is an experimental programming language implemented in Rust. Its surface sy
 
 Gear explores the problem of native desktop development — building a language that is approachable, memory-safe, and capable of producing standalone native binaries without relying on heavy runtimes or platform-specific frameworks.
 
-The project is currently in the **bootstrap phase**: the compiler can parse a subset of Gear programs and execute them via a C backend.
+The project is currently in the **bootstrap phase**: the compiler can parse a subset of Gear programs and execute them via a built-in AST interpreter — no external C compiler required.
 
 - [Contributing](#contributing)
 - [Getting Started](#getting-started)
@@ -30,7 +30,6 @@ cargo build && cargo test
 ### Prerequisites
 
 - **Rust** (stable toolchain)
-- **C compiler** — any one of `clang`, `gcc`, `cc`, or `cl.exe` (MSVC)
 
 ### Build
 
@@ -105,12 +104,12 @@ print(greet("Gear"))
 
 ### Types
 
-| Gear Type | C Mapping |
-|-----------|-----------|
-| `Int` | `int` |
-| `Bool` | `int` (0/1) |
-| `String` | `char*` |
-| `Void` | `void` |
+| Gear Type | Internal Representation |
+|-----------|------------------------|
+| `Int` | 64-bit signed integer |
+| `Bool` | boolean |
+| `String` | Rust String |
+| `Void` | unit |
 
 ### Not Yet Supported
 
@@ -124,7 +123,8 @@ gear/
 │   ├── basic/      — source span & infrastructure
 │   ├── ast/        — AST definitions
 │   ├── parse/      — lexer + parser
-│   ├── codegen/    — C backend
+│   ├── codegen/    — C backend (legacy, for future use)
+│   ├── interp/     — AST interpreter (default backend)
 ├── tools/
 │   └── luma/       — CLI entry point
 ├── examples/       — example .ge programs
@@ -132,10 +132,10 @@ gear/
 └── Cargo.toml      — workspace manifest
 ```
 
-### Compilation Pipeline
+### Execution Pipeline
 
 ```
-.ge source → Lexer → Parser → AST → C Backend → C Compiler → Executable
+.ge source → Lexer → Parser → AST → Interpreter → Output
 ```
 
 ## Relationship to Swift

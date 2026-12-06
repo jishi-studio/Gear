@@ -4,6 +4,7 @@ members = [
     "lib/ast",
     "lib/parse",
     "lib/codegen",
+    "lib/interp",
     "tools/luma",
 ]
 resolver = "2"

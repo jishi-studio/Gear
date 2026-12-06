@@ -6,7 +6,7 @@ Gear 是一门用 Rust 实现的实验性编程语言。表面语法参照 Swift
 
 Gear 探索的是原生桌面端开发的问题——构建一门易于上手、内存安全、能够生成独立原生二进制文件的语言，而不依赖沉重的运行时或特定平台的框架。
 
-项目目前处于 **Bootstrap 阶段**：编译器可以解析 Gear 的一个语法子集，并通过 C 后端执行程序。
+项目目前处于 **Bootstrap 阶段**：编译器可以解析 Gear 的一个语法子集，并通过内置 AST 解释器执行程序——无需外部 C 编译器。
 
 - [贡献指南](#贡献指南)
 - [快速开始](#快速开始)
@@ -30,7 +30,6 @@ cargo build && cargo test
 ### 前置条件
 
 - **Rust**（stable 工具链）
-- **C 编译器** — `clang`、`gcc`、`cc` 或 `cl.exe`（MSVC）任一即可
 
 ### 构建
 
@@ -105,12 +104,12 @@ print(greet("Gear"))
 
 ### 类型
 
-| Gear 类型 | C 映射 |
-|-----------|--------|
-| `Int` | `int` |
-| `Bool` | `int`（0/1） |
-| `String` | `char*` |
-| `Void` | `void` |
+| Gear 类型 | 内部表示 |
+|-----------|---------|
+| `Int` | 64 位有符号整数 |
+| `Bool` | 布尔值 |
+| `String` | Rust String |
+| `Void` | 单元类型 |
 
 ### 尚未支持
 
@@ -124,7 +123,8 @@ gear/
 │   ├── basic/      — 源码位置与基础设施
 │   ├── ast/        — AST 定义
 │   ├── parse/      — Lexer + Parser
-│   ├── codegen/    — C 后端
+│   ├── codegen/    — C 后端（遗留，供未来使用）
+│   ├── interp/     — AST 解释器（默认后端）
 ├── tools/
 │   └── luma/       — CLI 入口
 ├── examples/       — 示例 .ge 程序
@@ -132,10 +132,10 @@ gear/
 └── Cargo.toml      — workspace 配置
 ```
 
-### 编译流程
+### 执行流程
 
 ```
-.ge 源码 → Lexer → Parser → AST → C 后端 → C 编译器 → 可执行文件
+.ge 源码 → Lexer → Parser → AST → 解释器 → 输出
 ```
 
 ## 与 Swift 的关系
