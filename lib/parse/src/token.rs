@@ -18,28 +18,40 @@ pub enum TokenKind {
     True,
     False,
     Struct,
+    Enum,
+    Switch,
+    Case,
+    Default,
+    Fallthrough,
+    Repeat,
+    Nil,
 
     // Literals
     Ident(String),
     StringLiteral(String),
     IntLiteral(i64),
+    FloatLiteral(f64),
 
     // Punctuation
     LParen,
     RParen,
     LBrace,
     RBrace,
+    LBracket,
+    RBracket,
     Comma,
     Colon,
     Arrow,
     Equals,
     Dot,
+    Question,
 
     // Arithmetic operators
     Plus,
     Minus,
     Star,
     Slash,
+    Percent,
 
     // Comparison operators
     EqEq,
@@ -63,6 +75,7 @@ pub enum TokenKind {
     MinusEq,
     StarEq,
     SlashEq,
+    PercentEq,
 
     Eof,
 }

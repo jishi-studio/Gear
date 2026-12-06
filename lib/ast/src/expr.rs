@@ -6,12 +6,20 @@ pub enum Expr {
         value: i64,
         span: Span,
     },
+    Float {
+        value: f64,
+        span: Span,
+    },
     Bool {
         value: bool,
         span: Span,
     },
     String {
         value: String,
+        span: Span,
+    },
+    StringInterp {
+        parts: Vec<InterpPart>,
         span: Span,
     },
     Ident {
@@ -50,6 +58,47 @@ pub enum Expr {
         fields: Vec<(String, Expr)>,
         span: Span,
     },
+    Tuple {
+        elements: Vec<Expr>,
+        span: Span,
+    },
+    TupleIndex {
+        object: Box<Expr>,
+        index: usize,
+        span: Span,
+    },
+    ArrayLiteral {
+        elements: Vec<Expr>,
+        span: Span,
+    },
+    DictLiteral {
+        entries: Vec<(Expr, Expr)>,
+        span: Span,
+    },
+    Subscript {
+        object: Box<Expr>,
+        index: Box<Expr>,
+        span: Span,
+    },
+    Nil {
+        span: Span,
+    },
+    ForceUnwrap {
+        operand: Box<Expr>,
+        span: Span,
+    },
+    EnumCase {
+        enum_name: Option<String>,
+        case_name: String,
+        associated: Vec<Expr>,
+        span: Span,
+    },
+}
+
+#[derive(Debug, Clone)]
+pub enum InterpPart {
+    Str(String),
+    Expr(Expr),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -58,6 +107,7 @@ pub enum BinaryOp {
     Sub,
     Mul,
     Div,
+    Mod,
     Eq,
     Ne,
     Lt,

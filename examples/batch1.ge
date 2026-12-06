@@ -1,0 +1,112 @@
+// Double and Float
+let pi = 3.14
+let e = 2.718
+print(pi + e)
+print(pi * 2)
+print(10.0 / 3.0)
+
+// String interpolation
+let name = "Gear"
+let version = 1
+print("Hello, \(name) v\(version)")
+print("pi = \(pi)")
+
+// Tuple
+let point = (3, 4)
+print(point.0)
+print(point.1)
+
+let person = ("Alice", 30)
+print(person.0)
+print(person.1)
+
+// Array
+let numbers = [1, 2, 3, 4, 5]
+print(numbers[0])
+print(numbers[2])
+print(numbers[4])
+
+// Dictionary
+let scores = ["Alice": 95, "Bob": 87]
+print(scores["Alice"])
+print(scores["Bob"])
+
+// repeat-while
+var i = 0
+repeat {
+    print(i)
+    i += 1
+} while i < 3
+
+// Optional
+let maybeValue: Int? = 42
+print(maybeValue!)
+
+let nothing: Int? = nil
+print(nothing)
+
+// Modulo
+print(17 % 5)
+
+// Enum with associated values
+enum Result {
+    case success(Int),
+    case failure(String),
+}
+
+let r = Result.success(100)
+let r2 = Result.failure("error")
+
+switch r {
+    case .success(let value):
+        print("success: \(value)")
+    case .failure(let msg):
+        print("failure: \(msg)")
+}
+
+switch r2 {
+    case .success(let value):
+        print("success: \(value)")
+    case .failure(let msg):
+        print("failure: \(msg)")
+}
+
+// Enum with raw values
+enum Direction: Int {
+    case north = 0,
+    case south = 1,
+    case east = 2,
+    case west = 3,
+}
+
+let d = Direction.north
+switch d {
+    case .north:
+        print("going north")
+    case .south:
+        print("going south")
+    default:
+        print("going east or west")
+}
+
+// Switch with range
+let score = 85
+switch score {
+    case 0...59:
+        print("fail")
+    case 60...79:
+        print("pass")
+    case 80...100:
+        print("excellent")
+    default:
+        print("invalid")
+}
+
+// Switch with wildcard
+let x = 5
+switch x {
+    case 1:
+        print("one")
+    case _:
+        print("other")
+}

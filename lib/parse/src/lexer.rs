@@ -39,12 +39,24 @@ pub fn lex(src: &str) -> Result<Vec<Token>, LexError> {
                 tokens.push(Token { kind: TokenKind::RBrace, span: Span::new(start, start + 1) });
                 pos += 1;
             }
+            '[' => {
+                tokens.push(Token { kind: TokenKind::LBracket, span: Span::new(start, start + 1) });
+                pos += 1;
+            }
+            ']' => {
+                tokens.push(Token { kind: TokenKind::RBracket, span: Span::new(start, start + 1) });
+                pos += 1;
+            }
             ',' => {
                 tokens.push(Token { kind: TokenKind::Comma, span: Span::new(start, start + 1) });
                 pos += 1;
             }
             ':' => {
                 tokens.push(Token { kind: TokenKind::Colon, span: Span::new(start, start + 1) });
+                pos += 1;
+            }
+            '?' => {
+                tokens.push(Token { kind: TokenKind::Question, span: Span::new(start, start + 1) });
                 pos += 1;
             }
             '+' if pos + 1 < chars.len() && chars[pos + 1] == '=' => {
@@ -76,7 +88,6 @@ pub fn lex(src: &str) -> Result<Vec<Token>, LexError> {
                 pos += 1;
             }
             '/' if pos + 1 < chars.len() && chars[pos + 1] == '/' => {
-                // Line comment: skip until end of line
                 pos += 2;
                 while pos < chars.len() && chars[pos] != '\n' {
                     pos += 1;
@@ -88,6 +99,14 @@ pub fn lex(src: &str) -> Result<Vec<Token>, LexError> {
             }
             '/' => {
                 tokens.push(Token { kind: TokenKind::Slash, span: Span::new(start, start + 1) });
+                pos += 1;
+            }
+            '%' if pos + 1 < chars.len() && chars[pos + 1] == '=' => {
+                tokens.push(Token { kind: TokenKind::PercentEq, span: Span::new(start, start + 2) });
+                pos += 2;
+            }
+            '%' => {
+                tokens.push(Token { kind: TokenKind::Percent, span: Span::new(start, start + 1) });
                 pos += 1;
             }
             '=' if pos + 1 < chars.len() && chars[pos + 1] == '=' => {
@@ -151,6 +170,12 @@ pub fn lex(src: &str) -> Result<Vec<Token>, LexError> {
                 let mut value = String::new();
                 while pos < chars.len() && chars[pos] != '"' {
                     if chars[pos] == '\\' && pos + 1 < chars.len() {
+                        if chars[pos + 1] == '(' {
+                            value.push('\\');
+                            value.push('(');
+                            pos += 2;
+                            continue;
+                        }
                         match chars[pos + 1] {
                             'n' => value.push('\n'),
                             't' => value.push('\t'),
@@ -182,11 +207,25 @@ pub fn lex(src: &str) -> Result<Vec<Token>, LexError> {
                     num.push(chars[pos]);
                     pos += 1;
                 }
-                let value: i64 = num.parse().unwrap();
-                tokens.push(Token {
-                    kind: TokenKind::IntLiteral(value),
-                    span: Span::new(start, pos),
-                });
+                if pos < chars.len() && chars[pos] == '.' && pos + 1 < chars.len() && chars[pos + 1].is_ascii_digit() {
+                    num.push('.');
+                    pos += 1;
+                    while pos < chars.len() && chars[pos].is_ascii_digit() {
+                        num.push(chars[pos]);
+                        pos += 1;
+                    }
+                    let value: f64 = num.parse().unwrap();
+                    tokens.push(Token {
+                        kind: TokenKind::FloatLiteral(value),
+                        span: Span::new(start, pos),
+                    });
+                } else {
+                    let value: i64 = num.parse().unwrap();
+                    tokens.push(Token {
+                        kind: TokenKind::IntLiteral(value),
+                        span: Span::new(start, pos),
+                    });
+                }
             }
             _ if c.is_alphabetic() || c == '_' => {
                 let mut ident = String::new();
@@ -210,6 +249,13 @@ pub fn lex(src: &str) -> Result<Vec<Token>, LexError> {
                     "true" => TokenKind::True,
                     "false" => TokenKind::False,
                     "struct" => TokenKind::Struct,
+                    "enum" => TokenKind::Enum,
+                    "switch" => TokenKind::Switch,
+                    "case" => TokenKind::Case,
+                    "default" => TokenKind::Default,
+                    "fallthrough" => TokenKind::Fallthrough,
+                    "repeat" => TokenKind::Repeat,
+                    "nil" => TokenKind::Nil,
                     _ => TokenKind::Ident(ident),
                 };
                 tokens.push(Token { kind, span: Span::new(start, pos) });
