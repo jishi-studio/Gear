@@ -38,6 +38,17 @@ cargo build && cargo test
 cargo build
 ```
 
+### CLI Usage
+
+```bash
+gear -V                  # Print version
+gear -h                  # Print help
+gear run hello.ge        # Compile and run
+gear lex hello.ge        # Tokenize source
+gear parse hello.ge      # Print AST
+gear uninstall           # Invoke system uninstaller
+```
+
 ### Run
 
 ```bash

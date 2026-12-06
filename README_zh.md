@@ -38,6 +38,17 @@ cargo build && cargo test
 cargo build
 ```
 
+### CLI 用法
+
+```bash
+gear -V                  # 打印版本
+gear -h                  # 打印帮助
+gear run hello.ge        # 编译并运行
+gear lex hello.ge        # 词法分析
+gear parse hello.ge      # 输出 AST
+gear uninstall           # 唤醒系统卸载程序
+```
+
 ### 运行
 
 ```bash
