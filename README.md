@@ -4,13 +4,14 @@
 
 Gear is an experimental programming language implemented in Rust. Its surface syntax is inspired by Swift, but Gear is an independent language — it does not implement the Swift runtime, Swift ABI, or any Apple frameworks.
 
-Gear explores the problem of native desktop development — building a language that is approachable, memory-safe, and capable of producing standalone native binaries without relying on heavy runtimes or platform-specific frameworks.
+Gear explores the problem of native desktop development — building a language that is approachable and memory-safe, with a path toward producing native binaries. The current focus is on validating language semantics through an AST interpreter; native code generation is a future milestone.
 
 The project is currently in the **bootstrap phase**: the compiler can parse a subset of Gear programs and execute them via a built-in AST interpreter — no external C compiler required.
 
 - [Contributing](#contributing)
 - [Getting Started](#getting-started)
 - [Language Status](#language-status)
+- [Roadmap](#roadmap)
 - [Project Structure](#project-structure)
 - [Relationship to Swift](#relationship-to-swift)
 - [License](#license)
@@ -42,7 +43,7 @@ cargo build
 ```bash
 gear -V                  # Print version
 gear -h                  # Print help
-gear run hello.ge        # Compile and run
+gear run hello.ge        # Run a Gear program
 gear lex hello.ge        # Tokenize source
 gear parse hello.ge      # Print AST
 gear uninstall           # Invoke system uninstaller
@@ -113,7 +114,24 @@ print(greet("Gear"))
 
 ### Not Yet Supported
 
-`class`, `struct`, `enum`, `protocol`, `extension`, `switch`, `import`, `optional`, `closure`, `generics`, `async`/`await`, `actor`.
+`struct`, `enum`, `Array`, `switch`, `import`, `optional`, `closure`, `generics`, `async`/`await`, `actor`, FFI.
+
+## Roadmap
+
+The interpreter is a transitional form — it validates language semantics without requiring a code generation backend. The path forward:
+
+| Phase | Focus | Status |
+|-------|-------|--------|
+| **1 — Bootstrap** | Lexer, parser, AST interpreter, Hello World | ✅ |
+| **2 — Core Language** | `struct`, `Array`, `enum`, `switch`, string operations | Next |
+| **3 — FFI & Standard Library** | C FFI for system calls, Objective-C FFI for macOS frameworks, Python FFI for ecosystem access, file I/O | Planned |
+| **4 — Native Backend** | Cranelift or LLVM IR generation for standalone native binaries | Planned |
+| **5 — Self-hosting** | Rewrite Gear compiler frontend in Gear itself | Planned |
+| **6 — Tooling** | Package manager, LSP, debugger support | Planned |
+
+### Why FFI?
+
+Gear will not reimplement the world. Native capabilities — file I/O, networking, platform APIs — will be accessed through FFI bindings to C, Objective-C, and Python. This lets Gear leverage mature ecosystems while keeping the language core small.
 
 ## Project Structure
 

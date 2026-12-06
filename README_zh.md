@@ -4,13 +4,14 @@
 
 Gear 是一门用 Rust 实现的实验性编程语言。表面语法参照 Swift，但 Gear 是独立语言——它不实现 Swift 运行时、Swift ABI，也不依赖任何 Apple 框架。
 
-Gear 探索的是原生桌面端开发的问题——构建一门易于上手、内存安全、能够生成独立原生二进制文件的语言，而不依赖沉重的运行时或特定平台的框架。
+Gear 探索的是原生桌面端开发的问题——构建一门易于上手、内存安全的语言，并规划通往原生二进制生成的路径。当前重心是通过 AST 解释器验证语言语义；原生代码生成是未来的里程碑。
 
 项目目前处于 **Bootstrap 阶段**：编译器可以解析 Gear 的一个语法子集，并通过内置 AST 解释器执行程序——无需外部 C 编译器。
 
 - [贡献指南](#贡献指南)
 - [快速开始](#快速开始)
 - [语言状态](#语言状态)
+- [路线图](#路线图)
 - [项目结构](#项目结构)
 - [与 Swift 的关系](#与-swift-的关系)
 - [开源协议](#开源协议)
@@ -42,7 +43,7 @@ cargo build
 ```bash
 gear -V                  # 打印版本
 gear -h                  # 打印帮助
-gear run hello.ge        # 编译并运行
+gear run hello.ge        # 运行 Gear 程序
 gear lex hello.ge        # 词法分析
 gear parse hello.ge      # 输出 AST
 gear uninstall           # 唤醒系统卸载程序
@@ -113,7 +114,24 @@ print(greet("Gear"))
 
 ### 尚未支持
 
-`class`、`struct`、`enum`、`protocol`、`extension`、`switch`、`import`、`optional`、`closure`、`generics`、`async`/`await`、`actor`。
+`struct`、`enum`、`Array`、`switch`、`import`、`optional`、`closure`、`generics`、`async`/`await`、`actor`、FFI。
+
+## 路线图
+
+解释器是过渡形态——它在不依赖代码生成后端的情况下验证语言语义。前进路径：
+
+| 阶段 | 重点 | 状态 |
+|------|------|------|
+| **1 — Bootstrap** | Lexer、Parser、AST 解释器、Hello World | ✅ |
+| **2 — 核心语言** | `struct`、`Array`、`enum`、`switch`、字符串操作 | 下一步 |
+| **3 — FFI 与标准库** | C FFI 系统调用、Objective-C FFI macOS 框架、Python FFI 生态访问、文件 I/O | 规划中 |
+| **4 — 原生后端** | Cranelift 或 LLVM IR 生成，产出独立原生二进制 | 规划中 |
+| **5 — 自举** | 用 Gear 语言本身重写 Gear 编译器前端 | 规划中 |
+| **6 — 工具链** | 包管理器、LSP、调试器支持 | 规划中 |
+
+### 为什么需要 FFI？
+
+Gear 不会重新实现一切。原生能力——文件 I/O、网络、平台 API——将通过 FFI 绑定到 C、Objective-C 和 Python 来获取。这让 Gear 能够利用成熟的生态系统，同时保持语言核心精简。
 
 ## 项目结构
 
