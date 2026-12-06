@@ -123,8 +123,7 @@ gear/
 │   ├── basic/      — source span & infrastructure
 │   ├── ast/        — AST definitions
 │   ├── parse/      — lexer + parser
-│   ├── codegen/    — C backend (legacy, for future use)
-│   ├── interp/     — AST interpreter (default backend)
+│   ├── interp/     — AST interpreter
 ├── tools/
 │   └── luma/       — CLI entry point
 ├── examples/       — example .ge programs

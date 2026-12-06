@@ -123,8 +123,7 @@ gear/
 │   ├── basic/      — 源码位置与基础设施
 │   ├── ast/        — AST 定义
 │   ├── parse/      — Lexer + Parser
-│   ├── codegen/    — C 后端（遗留，供未来使用）
-│   ├── interp/     — AST 解释器（默认后端）
+│   ├── interp/     — AST 解释器
 ├── tools/
 │   └── luma/       — CLI 入口
 ├── examples/       — 示例 .ge 程序

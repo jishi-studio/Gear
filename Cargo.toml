@@ -3,7 +3,6 @@ members = [
     "lib/basic",
     "lib/ast",
     "lib/parse",
-    "lib/codegen",
     "lib/interp",
     "tools/luma",
 ]

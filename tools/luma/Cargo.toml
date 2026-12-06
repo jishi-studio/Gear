@@ -7,5 +7,4 @@ edition = "2021"
 gear_basic = { path = "../../lib/basic" }
 gear_ast = { path = "../../lib/ast" }
 gear_parse = { path = "../../lib/parse" }
-gear_codegen = { path = "../../lib/codegen" }
 gear_interp = { path = "../../lib/interp" }
